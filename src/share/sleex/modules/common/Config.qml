@@ -113,7 +113,7 @@ Singleton {
             property string taskManager: "io.missioncenter.MissionCenter.desktop"
             property string terminal: "foot.desktop"
             property string webBrowser: "firefox.desktop"
-            property string fileManager: "pcmanfm-qt.desktop"
+            property string fileManager: "voxel.desktop"
             property string videoPlayer: "mpv.desktop"
             property string archiveManager: "org.gnome.FileRoller.desktop"
             property string textEditor: "code.desktop"
@@ -127,6 +127,12 @@ Singleton {
             property int suspend: 2
             property bool sound: true //Added for Battery Sound Toggle
             property bool overlayEnabled: true
+            property bool criticalActionEnabled: false
+            property int criticalActionDelay: 30
+            property string criticalAction: "suspend"
+            property int criticalOverlayBorderThick: 5
+            property int criticalOverlayPathInset: 0
+            property int criticalOverlayCornerRadius: 25
         }
 
         property JsonObject bar: JsonObject {
@@ -161,6 +167,8 @@ Singleton {
         property JsonObject background: JsonObject {
             property bool enableClock: true // Whether to show the clock
             property string clockMode: "light" // "dark" or "light"
+            property string clockFormat: "digital" // "digital" or "analog"
+            property bool showClockDate: true
             property real clockX: 1395
             property real clockY: 355
             property bool showWatermark: true // Whether to show the watermark
@@ -177,6 +185,9 @@ Singleton {
             property bool enableWeatherWidget: true
             property real weatherX: 0
             property real weatherY: 0
+            property bool enableMediaWidget: true
+            property real mediaX: 0
+            property real mediaY: 0
             property bool widgetsLocked: false
             property bool showGrid: true
         }
@@ -215,6 +226,7 @@ Singleton {
             ]
         }
         property JsonObject interactions: JsonObject {
+            property bool focusOnOpen: true // Focus a window as soon as it opens
             property JsonObject scrolling: JsonObject {
                 property bool fasterTouchpadScroll: true // Enable faster scrolling with touchpad
                 property int mouseScrollDeltaThreshold: 120 // delta >= this then it gets detected as mouse scroll rather than touchpad
@@ -248,6 +260,17 @@ Singleton {
                 property string devicePath: "/dev/video0"
                 property bool darkMode: false
             }
+        }
+
+        property JsonObject screensaver: JsonObject {
+            property string backgroundMode: "aura" // "black", "aura", "shapes", "particles", "diaporama"
+            property bool enableVisualizer: true
+            property bool enableWeather: true
+            property bool enableMedia: true
+            property int moveInterval: 60 // seconds
+            property string diaporamaPath: "/usr/share/backgrounds/sleex/"
+            property int diaporamaInterval: 30 // seconds
+            property int diaporamaScrimOpacity: 70 // 0 to 100 (%)
         }
 
         property JsonObject notifications: JsonObject {
@@ -296,6 +319,7 @@ Singleton {
         }
 
         property JsonObject display: JsonObject {
+            property bool autoBrightness: false
             property bool nightLightEnabled: true
             property bool nightLightAuto: true
             property string nightLightFrom: "19:00"

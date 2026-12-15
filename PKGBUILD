@@ -1,6 +1,6 @@
 pkgname="sleex"
-pkgver="1.40"
-pkgrel="5"
+pkgver="1.42"
+pkgrel="1"
 pkgdesc="Desktop environment focused on aesthetics and performance"
 arch=("x86_64")
 depends=(
@@ -9,7 +9,7 @@ depends=(
   # Backlight
   'hyprsunset' 'geoclue' 'brightnessctl' 'ddcutil'
   # Basic
-  "axel" "bc" "coreutils" "cliphist" "cmake" "curl" "rsync" "wget" "ripgrep" "jq" "meson" "xdg-user-dirs" "foot" "power-profiles-daemon" "mission-center" "kvantum" "inotify-tools" "lm_sensors" "qt5ct" "qt6ct" "sqlite"
+  "axel" "bc" "coreutils" "cliphist" "cmake" "curl" "rsync" "wget" "ripgrep" "jq" "meson" "xdg-user-dirs" "foot" "power-profiles-daemon" "mission-center" "kvantum" "inotify-tools" "lm_sensors" "qt5ct" "qt6ct" "sqlite" 'wlr-dpms-git' 'libqalculate'
   # Cursor
   "bibata-cursor-theme-bin"
   # Fonts & Themes
@@ -17,11 +17,11 @@ depends=(
   # Hyprland dependencies
   'hyprutils' 'hyprpicker' 'hyprlang' 'hyprland-qt-support' 'hyprland-guiutils' 'hyprcursor' 'hyprwayland-scanner' 'hyprland' 'xdg-desktop-portal-hyprland' 'wl-clipboard' 'hyprlock'
   # QT/KDE dependencies
-  'bluedevil' 'gnome-keyring' 'networkmanager' 'polkit-kde-agent' 'pcmanfm-qt' 'kwrite' "libnm" "gio-qt" "qt6-connectivity"
+  'bluedevil' 'gnome-keyring' 'networkmanager' 'polkit-kde-agent' 'voxel' 'kwrite' "libnm" "gio-qt" "qt6-connectivity"
   # Portal
   'xdg-desktop-portal'
   # Python deps
-  'clang' 'uv' 'gtk4' 'libadwaita' 'libsoup3' 'libportal-gtk4' 'gobject-introspection' 'sassc' 'python-setproctitle' 'python-pywayland'
+  'clang' 'uv' 'gtk4' 'libadwaita' 'libsoup3' 'libportal-gtk4' 'gobject-introspection' 'sassc' 'python-setproctitle' 'python-pywayland' 'python-pillow' 'python-materialyoucolor'
   # Screencast/Screenrecord
   'hyprshot' 'ksnip' 'wf-recorder' 'slurp' 'grim' 'tesseract' 'tesseract-data-eng'
   # Tools
@@ -76,6 +76,9 @@ package() {
 
   mkdir -p "$pkgdir/usr/share/wayland-sessions"
   cp -r "$srcdir/share/wayland-sessions/"* "$pkgdir/usr/share/wayland-sessions/"
+
+  mkdir -p "$pkgdir/usr/share/xdg-desktop-portal"
+  cp -r "$srcdir/share/xdg-desktop-portal/"* "$pkgdir/usr/share/xdg-desktop-portal/"
 
   mkdir -p "$pkgdir/usr/libalpm/hooks"
   cp -r "$srcdir/share/libalpm/hooks/"* "$pkgdir/usr/libalpm/hooks/"

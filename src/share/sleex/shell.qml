@@ -21,6 +21,7 @@ import qs.modules.dashboard
 import qs.modules.wallpaperSelector
 import qs.modules.background
 import qs.modules.lockscreen
+import qs.modules.screensaver
 import qs.modules.BatteryPopup
 import qs.modules.cornerPopup
 
@@ -45,14 +46,59 @@ ShellRoot {
     property bool enableOverview: true
     property bool enablePolkit: true
     property bool enableReloadPopup: true
+    property bool enableBatteryPopup: true
+    property bool enableCriticalBatteryOverlay: true
     property bool enableScreenCorners: false
     property bool enableSession: true
     property bool enableDashboard: true
     property bool enableWallSelector: true
     property bool enableBackground: true
     property bool enableCornerPopup: true
+    property bool systemSleeping: false
 
     AppearanceBridge {} // Init the bridge to populate the Appearance singleton
+
+    function syncHyprlandBlurRule(): void {
+        const enabled = Config.options.appearance.transparency ? "true" : "false"
+        Quickshell.execDetached([
+            "hyprctl",
+            "eval",
+            `if sleex_set_quickshell_blur then sleex_set_quickshell_blur(${enabled}) end`
+        ])
+    }
+
+    Connections {
+        target: Config.options.appearance
+        function onTransparencyChanged() {
+            if (Config.loaded) syncHyprlandBlurRule()
+        }
+    }
+
+    Connections {
+        target: SuspendFader
+        function onPrepareForSleep(sleeping) {
+            systemSleeping = sleeping
+        }
+    }
+
+    Binding {
+        target: AutoBrightness
+        property: "enabled"
+        value: Config.options.display.autoBrightness && AutoBrightness.available
+    }
+
+    Binding {
+        target: AutoBrightness
+        property: "paused"
+        value: systemSleeping || GlobalStates.screenLocked || GlobalStates.screensaverActive
+    }
+
+    Connections {
+        target: AutoBrightness
+        function onBrightnessApplied(level) {
+            Brightness.syncBacklightBrightness(level)
+        }
+    }
 
     // Force initialization of some singletons
     Component.onCompleted: {
@@ -60,8 +106,10 @@ ShellRoot {
         FirstRunExperience.load()
         Cliphist.refresh()
         Idle.init();
+        FocusOnOpen.init()
         NightLight.load()
         SuspendFader.start()
+        syncHyprlandBlurRule()
     }
 
     LazyLoader { active: enableBar; component: Bar {} }
@@ -73,7 +121,10 @@ ShellRoot {
     LazyLoader { active: enableOverview; component: Overview {} }
     LazyLoader { active: enablePolkit; component: Polkit {} }
     LazyLoader { active: enableReloadPopup; component: ReloadPopup {} }
-    LazyLoader { active: true; component: BatteryPopup {} }
+    LazyLoader { active: enableBatteryPopup; component: BatteryPopup {} }
+    // The countdown border is only of any use while the countdown runs, so it
+    // is not loaded - and its layer surfaces are not created - before that.
+    LazyLoader { active: enableCriticalBatteryOverlay && Battery.criticalActionWanted; component: CriticalBatteryOverlay {} }
     LazyLoader { active: enableScreenCorners; component: ScreenCorners {} }
     LazyLoader { active: enableSession; component: Session {} }
     LazyLoader { active: enableDashboard; component: Dashboard {} }
@@ -81,4 +132,5 @@ ShellRoot {
     LazyLoader { active: enableBackground; component: Background {} }
     LazyLoader { active: enableCornerPopup; component: CornerPopup {} }
     LazyLoader { active: GlobalStates.screenLocked; component: Lock {}}
+    LazyLoader { active: GlobalStates.screensaverActive; component: Screensaver {} }
 }
